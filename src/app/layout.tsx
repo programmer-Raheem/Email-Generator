@@ -15,8 +15,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Essence Signature - Template Selection",
-  description: "Enterprise Email Signature Selection and Generation Tool",
+  title: "Essence Signature Generator",
+  description: "Professional email signature generator with automatic image generation and Cloudinary integration. Create stunning email signatures for Outlook, Gmail, and Apple Mail.",
+  keywords: ["email signature", "signature generator", "professional email", "HTML email", "Cloudinary", "email template"],
+  authors: [{ name: "Essence" }],
+  creator: "Essence",
+  publisher: "Essence",
+  applicationName: "Essence Signature Generator",
+  openGraph: {
+    title: "Essence Signature Generator",
+    description: "Professional email signature generator with automatic image generation",
+    type: "website",
+    siteName: "Essence Signature Generator",
+  },
 };
 
 export default function RootLayout({

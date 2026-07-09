@@ -2,10 +2,12 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TemplateSelector } from "@/components/sections/TemplateSelector";
 import { Button } from "@/components/ui/Button";
+import { brandLogo } from "@/utils/templateImages";
 
 export default function Home() {
   // Setup selected template state, defaults to template-preston (Preston & Co)

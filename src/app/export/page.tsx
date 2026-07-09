@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import { TemplateTwo } from "@/templates/templateTwo";
 import { TemplatePreston } from "@/templates/templatePreston";
 import { TemplateFox } from "@/templates/templateFox";
 import { EmployeeDetails, EmployeeData } from "@/types/employee";
+import { brandLogo } from "@/utils/templateImages";
 
 export default function ExportPage() {
   const [showToast, setShowToast] = useState<boolean>(false);

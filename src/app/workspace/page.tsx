@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Input } from "@/components/ui/Input";
@@ -16,6 +17,7 @@ import { EmployeeDetails, EmployeeData } from "@/types/employee";
 import { useCloudinary } from "@/hooks/useCloudinary";
 import { useToast } from "@/hooks/useToast";
 import { useAutoSignatureGeneration } from "@/hooks/useAutoSignatureGeneration";
+import { brandLogo } from "@/utils/templateImages";
 
 type TemplateType = "template-1" | "template-2" | "template-preston" | "template-fox";
 

@@ -1,25 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Input } from "@/components/ui/Input";
 import { Upload } from "@/components/ui/Upload";
 import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/ui/Toast";
-import { TemplateOne } from "@/templates/templateOne";
-import { TemplateTwo } from "@/templates/templateTwo";
+import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { TemplatePreston } from "@/templates/templatePreston";
 import { TemplateFox } from "@/templates/templateFox";
-import { EmployeeDetails, EmployeeData } from "@/types/employee";
+import { EmployeeData } from "@/types/employee";
 import { useCloudinary } from "@/hooks/useCloudinary";
 import { useToast } from "@/hooks/useToast";
 import { useAutoSignatureGeneration } from "@/hooks/useAutoSignatureGeneration";
-import { brandLogo } from "@/utils/templateImages";
 
-type TemplateType = "template-1" | "template-2" | "template-preston" | "template-fox";
+type TemplateType = "template-preston" | "template-fox";
 
 export default function WorkspacePage() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
@@ -28,21 +25,50 @@ export default function WorkspacePage() {
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>("template-preston");
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  // ResizeObserver for responsive scaling of the preview card
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(600);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        setIsSidebarCollapsed(true);
+      } else if (window.innerWidth >= 1024) {
+        setIsSidebarCollapsed(false);
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        setContainerWidth(entry.contentRect.width);
+      }
+    });
+    resizeObserver.observe(containerRef.current);
+    return () => resizeObserver.disconnect();
+  }, []);
+
   // Toast notifications
   const { toast, hideToast, success, error: showError } = useToast();
 
-  // Cloudinary hooks for each image upload field
+  // Cloudinary hooks for Preston
   const prestonLogo = useCloudinary();
-  const prestonSignatureImage = useCloudinary(); // For email-compatible signature image
+  const prestonSignatureImage = useCloudinary();
   const prestonPhoneIcon = useCloudinary();
   const prestonEmailIcon = useCloudinary();
   const prestonWebsiteIcon = useCloudinary();
 
+  // Cloudinary hooks for Fox
   const foxHeadshot = useCloudinary();
   const foxBadgeOverlay = useCloudinary();
   const foxBadge = useCloudinary();
   const foxLogo = useCloudinary();
-  
+
   // Dynamic social icon uploads for Fox template
   const [foxSocialIconUploads, setFoxSocialIconUploads] = useState<{
     [key: number]: {
@@ -53,76 +79,104 @@ export default function WorkspacePage() {
     };
   }>({});
 
-  const stitchAvatar = useCloudinary();
-
-  // State for Stitch templates (TemplateOne, TemplateTwo)
-  const [stitchEmployee, setStitchEmployee] = useState<EmployeeDetails>({
-    name: "Jonathan Doe",
-    role: "Senior Creative Director",
-    email: "jonathan.doe@essence.com",
-    phone: "+1 (555) 123-4567",
-    ext: "ext. 402",
-    mobile: "+1 (555) 987-6543",
-    companyName: "www.essence.com",
+  // Preston specific separate state
+  const [prestonEmployee, setPrestonEmployee] = useState<EmployeeData>({
+    name: "",
+    title: "",
+    officePhone: "",
+    email: "",
+    website: "",
+    signatureName: "",
+    tagline: "",
+    footerText: "",
+    socialHandle: "",
+    copyright: "",
   });
 
-  // State for Production templates (Preston & Fox)
-  const [productionEmployee, setProductionEmployee] = useState<EmployeeData>({
+  // Fox specific separate state
+  const [foxEmployee, setFoxEmployee] = useState<EmployeeData>({
     name: "",
     title: "",
     officePhone: "",
     officePhoneExt: "",
     email: "",
     website: "",
-    socialLinks: [],
+    socialLinks: [
+      {
+        platform: "Instagram",
+        iconUrl: "https://res.cloudinary.com/df80crgrw/image/upload/v1783402544/instagram_ib69u0.png",
+        profileUrl: "",
+      },
+      {
+        platform: "Facebook",
+        iconUrl: "https://res.cloudinary.com/df80crgrw/image/upload/v1783402543/communication_uhfex5.png",
+        profileUrl: "",
+      },
+      {
+        platform: "YouTube",
+        iconUrl: "https://res.cloudinary.com/df80crgrw/image/upload/v1783402543/video_nghjk5.png",
+        profileUrl: "",
+      },
+      {
+        platform: "LinkedIn",
+        iconUrl: "https://res.cloudinary.com/df80crgrw/image/upload/v1783402543/linkedin_tczug1.png",
+        profileUrl: "",
+      },
+    ],
   });
 
-  // Update productionEmployee images whenever Cloudinary uploads complete
-  useEffect(() => {
-    setProductionEmployee((prev) => ({
-      ...prev,
-      // Preston images
-      logoImage: prestonLogo.uploadState.imageUrl || prev.logoImage,
-      signatureImage: prestonSignatureImage.uploadState.imageUrl || prev.signatureImage,
-      phoneIcon: prestonPhoneIcon.uploadState.imageUrl || prev.phoneIcon,
-      emailIcon: prestonEmailIcon.uploadState.imageUrl || prev.emailIcon,
-      websiteIcon: prestonWebsiteIcon.uploadState.imageUrl || prev.websiteIcon,
-      // Fox images
-      headshot: foxHeadshot.uploadState.imageUrl || prev.headshot,
-      badgeOverlay: foxBadgeOverlay.uploadState.imageUrl || prev.badgeOverlay,
-      badge: foxBadge.uploadState.imageUrl || prev.badge,
-    }));
-  }, [
-    prestonLogo.uploadState.imageUrl,
-    prestonSignatureImage.uploadState.imageUrl,
-    prestonPhoneIcon.uploadState.imageUrl,
-    prestonEmailIcon.uploadState.imageUrl,
-    prestonWebsiteIcon.uploadState.imageUrl,
-    foxHeadshot.uploadState.imageUrl,
-    foxBadgeOverlay.uploadState.imageUrl,
-    foxBadge.uploadState.imageUrl,
-  ]);
+  // Keep track of Cloudinary delete tokens in order to clear replaced assets
+  const [deleteTokens, setDeleteTokens] = useState<Record<string, string>>({});
 
-  // Update Fox logo separately (it's used differently)
+  // Create refs to always hold the latest states for async callbacks
+  const prestonEmployeeRef = useRef(prestonEmployee);
+  const foxEmployeeRef = useRef(foxEmployee);
+  const deleteTokensRef = useRef(deleteTokens);
+
   useEffect(() => {
-    if (foxLogo.uploadState.imageUrl) {
-      setProductionEmployee((prev) => ({
-        ...prev,
-        logoImage: foxLogo.uploadState.imageUrl || prev.logoImage,
-      }));
-    }
-  }, [foxLogo.uploadState.imageUrl]);
+    prestonEmployeeRef.current = prestonEmployee;
+  }, [prestonEmployee]);
+
+  useEffect(() => {
+    foxEmployeeRef.current = foxEmployee;
+  }, [foxEmployee]);
+
+  useEffect(() => {
+    deleteTokensRef.current = deleteTokens;
+  }, [deleteTokens]);
 
   // Auto-generate signature image when signature name changes (Preston template only)
   const autoSignatureGeneration = useAutoSignatureGeneration({
-    signatureName: productionEmployee.signatureName || "",
-    enabled: selectedTemplate === "template-preston",
+    signatureName: prestonEmployee.signatureName || "",
+    enabled: selectedTemplate === "template-preston" && !isLoading,
     debounceMs: 800,
-    onSuccess: (cloudinaryUrl) => {
-      setProductionEmployee((prev) => ({
+    onSuccess: (cloudinaryUrl, deleteToken) => {
+      const currentPreston = prestonEmployeeRef.current;
+      const currentTokens = deleteTokensRef.current;
+      const oldUrl = currentPreston.signatureImage;
+      const oldDeleteToken = (oldUrl && typeof oldUrl === "string") ? currentTokens[oldUrl] : undefined;
+
+      setPrestonEmployee((prev) => ({
         ...prev,
         signatureImage: cloudinaryUrl,
       }));
+
+      if (deleteToken) {
+        setDeleteTokens((prev) => ({ ...prev, [cloudinaryUrl]: deleteToken as string }));
+      }
+
+      // Delete the obsolete signature image from Cloudinary
+      if (oldUrl && typeof oldUrl === "string") {
+        import("@/services/cloudinary").then(({ cloudinaryService }) => {
+          cloudinaryService.deleteImage(oldUrl, oldDeleteToken);
+        });
+        setDeleteTokens((prev) => {
+          const copy = { ...prev };
+          delete copy[oldUrl];
+          return copy;
+        });
+      }
+
       success("Signature image generated successfully!");
     },
     onError: (errorMessage) => {
@@ -130,73 +184,135 @@ export default function WorkspacePage() {
     },
   });
 
-  // Update Stitch avatar
-  useEffect(() => {
-    if (stitchAvatar.uploadState.imageUrl) {
-      setStitchEmployee((prev) => ({
-        ...prev,
-        avatarUrl: stitchAvatar.uploadState.imageUrl || prev.avatarUrl,
-      }));
-    }
-  }, [stitchAvatar.uploadState.imageUrl]);
-
-  // Load selected template from localStorage on mount
+  // Load selected template, states and tokens from localStorage on mount
   useEffect(() => {
     const savedTemplate = localStorage.getItem("selectedTemplate") as TemplateType;
     if (savedTemplate) {
       setSelectedTemplate(savedTemplate);
     }
 
-    // Load saved employee data from localStorage
-    const savedProductionEmployee = localStorage.getItem("productionEmployee");
-    if (savedProductionEmployee) {
+    const savedPreston = localStorage.getItem("prestonEmployee");
+    if (savedPreston) {
       try {
-        setProductionEmployee(JSON.parse(savedProductionEmployee));
+        setPrestonEmployee(JSON.parse(savedPreston));
       } catch (e) {
-        console.error("Failed to parse saved production employee data", e);
+        console.error("Failed to parse saved preston employee data", e);
       }
     }
 
-    const savedStitchEmployee = localStorage.getItem("stitchEmployee");
-    if (savedStitchEmployee) {
+    const savedFox = localStorage.getItem("foxEmployee");
+    if (savedFox) {
       try {
-        setStitchEmployee(JSON.parse(savedStitchEmployee));
+        setFoxEmployee(JSON.parse(savedFox));
       } catch (e) {
-        console.error("Failed to parse saved stitch employee data", e);
+        console.error("Failed to parse saved fox employee data", e);
+      }
+    }
+
+    const savedTokens = localStorage.getItem("cloudinaryDeleteTokens");
+    if (savedTokens) {
+      try {
+        setDeleteTokens(JSON.parse(savedTokens));
+      } catch (e) {
+        console.error("Failed to parse saved delete tokens", e);
       }
     }
 
     setIsLoading(false);
   }, []);
 
-  // Save employee data to localStorage whenever it changes
+  // Save states to localStorage on change
   useEffect(() => {
-    localStorage.setItem("productionEmployee", JSON.stringify(productionEmployee));
-  }, [productionEmployee]);
+    if (!isLoading) {
+      localStorage.setItem("prestonEmployee", JSON.stringify(prestonEmployee));
+    }
+  }, [prestonEmployee, isLoading]);
 
   useEffect(() => {
-    localStorage.setItem("stitchEmployee", JSON.stringify(stitchEmployee));
-  }, [stitchEmployee]);
+    if (!isLoading) {
+      localStorage.setItem("foxEmployee", JSON.stringify(foxEmployee));
+    }
+  }, [foxEmployee, isLoading]);
 
-  // Upload handlers
-  const handleUpload = async (file: File, cloudinaryHook: ReturnType<typeof useCloudinary>) => {
-    const url = await cloudinaryHook.uploadImage(file);
-    if (url) {
+  useEffect(() => {
+    if (!isLoading) {
+      localStorage.setItem("cloudinaryDeleteTokens", JSON.stringify(deleteTokens));
+    }
+  }, [deleteTokens, isLoading]);
+
+  // Upload handler which updates the state directly and cleans up old images from Cloudinary
+  const handleUpload = async (
+    file: File,
+    cloudinaryHook: ReturnType<typeof useCloudinary>,
+    template: "preston" | "fox",
+    field: keyof EmployeeData
+  ) => {
+    const currentEmployee = template === "preston" ? prestonEmployeeRef.current : foxEmployeeRef.current;
+    const oldUrl = currentEmployee[field];
+    const oldDeleteToken = (oldUrl && typeof oldUrl === "string") ? deleteTokensRef.current[oldUrl] : undefined;
+
+    const result = await cloudinaryHook.uploadImage(file);
+    if (result) {
       success("Image uploaded successfully");
+      const url = result.secure_url;
+      
+      if (template === "preston") {
+        setPrestonEmployee((prev) => ({ ...prev, [field]: url }));
+      } else {
+        setFoxEmployee((prev) => ({ ...prev, [field]: url }));
+      }
+
+      if (result.delete_token) {
+        setDeleteTokens((prev) => ({ ...prev, [url]: result.delete_token as string }));
+      }
+
+      if (oldUrl && typeof oldUrl === "string") {
+        const { cloudinaryService } = await import("@/services/cloudinary");
+        await cloudinaryService.deleteImage(oldUrl, oldDeleteToken);
+        setDeleteTokens((prev) => {
+          const copy = { ...prev };
+          delete copy[oldUrl];
+          return copy;
+        });
+      }
     } else if (cloudinaryHook.uploadState.error) {
       showError(cloudinaryHook.uploadState.error);
     }
   };
 
+  const handleRemoveUpload = async (template: "preston" | "fox", field: keyof EmployeeData) => {
+    const currentEmployee = template === "preston" ? prestonEmployeeRef.current : foxEmployeeRef.current;
+    const oldUrl = currentEmployee[field];
+    const oldDeleteToken = (oldUrl && typeof oldUrl === "string") ? deleteTokensRef.current[oldUrl] : undefined;
+
+    if (template === "preston") {
+      setPrestonEmployee((prev) => ({ ...prev, [field]: "" }));
+    } else {
+      setFoxEmployee((prev) => ({ ...prev, [field]: "" }));
+    }
+
+    if (oldUrl && typeof oldUrl === "string") {
+      const { cloudinaryService } = await import("@/services/cloudinary");
+      await cloudinaryService.deleteImage(oldUrl, oldDeleteToken);
+      setDeleteTokens((prev) => {
+        const copy = { ...prev };
+        delete copy[oldUrl];
+        return copy;
+      });
+      success("Image removed successfully");
+    }
+  };
+
   const handleSocialIconUpload = async (file: File, socialIndex: number) => {
-    // Set uploading state
+    const oldUrl = foxEmployeeRef.current.socialLinks?.[socialIndex]?.iconUrl;
+    const oldDeleteToken = (oldUrl && typeof oldUrl === "string") ? deleteTokensRef.current[oldUrl] : undefined;
+
     setFoxSocialIconUploads(prev => ({
       ...prev,
       [socialIndex]: { uploading: true, progress: 30, error: null, imageUrl: null }
     }));
 
     try {
-      // Use the cloudinary service directly for social icons
       const { cloudinaryService } = await import("@/services/cloudinary");
       const validation = cloudinaryService.validateFile(file);
       
@@ -206,18 +322,29 @@ export default function WorkspacePage() {
 
       const result = await cloudinaryService.uploadImage(file);
       
-      // Update state with success
       setFoxSocialIconUploads(prev => ({
         ...prev,
         [socialIndex]: { uploading: false, progress: 100, error: null, imageUrl: result.secure_url }
       }));
 
-      // Update the social link with the uploaded icon URL
-      const newSocials = [...(productionEmployee.socialLinks || [])];
+      const newSocials = [...(foxEmployeeRef.current.socialLinks || [])];
       newSocials[socialIndex].iconUrl = result.secure_url;
-      setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
+      setFoxEmployee({ ...foxEmployeeRef.current, socialLinks: newSocials });
+
+      if (result.delete_token) {
+        setDeleteTokens((prev) => ({ ...prev, [result.secure_url]: result.delete_token as string }));
+      }
 
       success("Social icon uploaded successfully");
+
+      if (oldUrl && typeof oldUrl === "string") {
+        await cloudinaryService.deleteImage(oldUrl, oldDeleteToken);
+        setDeleteTokens((prev) => {
+          const copy = { ...prev };
+          delete copy[oldUrl];
+          return copy;
+        });
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Upload failed";
       setFoxSocialIconUploads(prev => ({
@@ -228,153 +355,120 @@ export default function WorkspacePage() {
     }
   };
 
-  const resetSocialIconUpload = (socialIndex: number) => {
+  const resetSocialIconUpload = async (socialIndex: number) => {
+    const oldUrl = foxEmployeeRef.current.socialLinks?.[socialIndex]?.iconUrl;
+    const oldDeleteToken = (oldUrl && typeof oldUrl === "string") ? deleteTokensRef.current[oldUrl] : undefined;
+
     setFoxSocialIconUploads(prev => {
       const newState = { ...prev };
       delete newState[socialIndex];
       return newState;
     });
 
-    // Clear the iconUrl from the social link
-    const newSocials = [...(productionEmployee.socialLinks || [])];
+    const newSocials = [...(foxEmployeeRef.current.socialLinks || [])];
     newSocials[socialIndex].iconUrl = "";
-    setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
+    setFoxEmployee({ ...foxEmployeeRef.current, socialLinks: newSocials });
+
+    if (oldUrl && typeof oldUrl === "string") {
+      const { cloudinaryService } = await import("@/services/cloudinary");
+      await cloudinaryService.deleteImage(oldUrl, oldDeleteToken);
+      setDeleteTokens((prev) => {
+        const copy = { ...prev };
+        delete copy[oldUrl];
+        return copy;
+      });
+    }
+  };
+
+  const capitalizeWords = (str: string): string => {
+    return str
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  const getEmailError = (email: string) => {
+    if (email && !email.includes("@")) {
+      return "Email must contain '@'";
+    }
+    return undefined;
   };
 
   // Render the correct template based on selection
   const renderPreview = () => {
-    const scale = previewMode === "mobile" ? 0.6 : 1;
-    
     switch (selectedTemplate) {
-      case "template-1":
-        return <TemplateOne details={stitchEmployee} mode="signature" />;
-      case "template-2":
-        return <TemplateTwo details={stitchEmployee} mode="signature" />;
       case "template-preston":
-        return <TemplatePreston data={productionEmployee} mode="signature" />;
+        return <TemplatePreston data={prestonEmployee} mode="signature" />;
       case "template-fox":
-        return <TemplateFox data={productionEmployee} mode="signature" />;
+        return <TemplateFox data={foxEmployee} mode="signature" />;
       default:
-        return <TemplateOne details={stitchEmployee} mode="signature" />;
+        return <TemplatePreston data={prestonEmployee} mode="signature" />;
     }
   };
 
   // Render form fields based on selected template
   const renderForm = () => {
-    // Stitch templates (template-1, template-2)
-    if (selectedTemplate === "template-1" || selectedTemplate === "template-2") {
-      return (
-        <form className="space-y-6 text-left" onSubmit={(e) => e.preventDefault()}>
-          <Input
-            label="Full Name"
-            id="full_name"
-            placeholder="Jonathan Doe"
-            value={stitchEmployee.name}
-            onChange={(e) => setStitchEmployee({ ...stitchEmployee, name: e.target.value })}
-          />
-
-          <Input
-            label="Job Title"
-            id="job_title"
-            placeholder="Senior Creative Director"
-            value={stitchEmployee.role}
-            onChange={(e) => setStitchEmployee({ ...stitchEmployee, role: e.target.value })}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Office Phone"
-              id="office_phone"
-              placeholder="+1 (555) 000-0000"
-              value={stitchEmployee.phone}
-              onChange={(e) => setStitchEmployee({ ...stitchEmployee, phone: e.target.value })}
-            />
-            <Input
-              label="Extension"
-              id="extension"
-              placeholder="ext. 123"
-              value={stitchEmployee.ext}
-              onChange={(e) => setStitchEmployee({ ...stitchEmployee, ext: e.target.value })}
-            />
-          </div>
-
-          <Input
-            label="Mobile Phone"
-            id="mobile_phone"
-            placeholder="+1 (555) 000-0000"
-            value={stitchEmployee.mobile}
-            onChange={(e) => setStitchEmployee({ ...stitchEmployee, mobile: e.target.value })}
-          />
-
-          <Input
-            label="Email Address"
-            id="email_address"
-            type="email"
-            placeholder="jonathan.d@essence.com"
-            value={stitchEmployee.email}
-            onChange={(e) => setStitchEmployee({ ...stitchEmployee, email: e.target.value })}
-          />
-
-          <Input
-            label="Website URL"
-            id="website_url"
-            placeholder="www.essence.com"
-            value={stitchEmployee.companyName}
-            onChange={(e) => setStitchEmployee({ ...stitchEmployee, companyName: e.target.value })}
-          />
-        </form>
-      );
-    }
-
     // Preston & Co template
     if (selectedTemplate === "template-preston") {
       return (
         <form className="space-y-6 text-left" onSubmit={(e) => e.preventDefault()}>
           <Input
-            label="Full Name"
-            id="full_name"
-            placeholder="Josh Preston"
-            value={productionEmployee.name}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, name: e.target.value })}
-          />
-
-          <Input
-            label="Job Title"
-            id="job_title"
-            placeholder="DIRECTOR & BUYERS AGENT"
-            value={productionEmployee.title}
-            onChange={(e) => {
-              const words = e.target.value.split(' ').filter(w => w.length > 0);
-              if (words.length <= 4) {
-                setProductionEmployee({ ...productionEmployee, title: e.target.value });
-              }
-            }}
-            helperText="Maximum 4 words"
-          />
-
-          <Input
             label="Signature Name"
             id="signature_name"
             placeholder="Josh Preston"
-            value={productionEmployee.signatureName || ""}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, signatureName: e.target.value })}
+            value={prestonEmployee.signatureName || ""}
+            onChange={(e) => {
+              const input = e.target;
+              const start = input.selectionStart;
+              const end = input.selectionEnd;
+              const formatted = capitalizeWords(input.value);
+
+              setPrestonEmployee((prev) => ({
+                ...prev,
+                signatureName: formatted,
+                name: formatted,
+              }));
+
+              // Maintain caret position to prevent cursor jumps
+              requestAnimationFrame(() => {
+                input.setSelectionRange(start, end);
+              });
+            }}
             helperText={
               autoSignatureGeneration.isGenerating
                 ? "🎨 Generating signature image..."
                 : autoSignatureGeneration.error
                 ? `❌ ${autoSignatureGeneration.error}`
-                : productionEmployee.signatureImage
+                : prestonEmployee.signatureImage
                 ? "✅ Signature image generated automatically"
                 : "Type your signature name - image will be generated automatically"
             }
           />
 
           <Input
+            label="Job Title"
+            id="job_title"
+            placeholder="DIRECTOR & BUYERS AGENT"
+            value={prestonEmployee.title}
+            onChange={(e) => {
+              const words = e.target.value.split(" ").filter((w) => w.length > 0);
+              if (words.length <= 4) {
+                setPrestonEmployee({ ...prestonEmployee, title: e.target.value });
+              }
+            }}
+            helperText="Maximum 4 words"
+          />
+
+          <Input
             label="Office Phone"
             id="office_phone"
-            placeholder="0416 968 734"
-            value={productionEmployee.officePhone}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, officePhone: e.target.value })}
+            placeholder="0416968734"
+            value={prestonEmployee.officePhone}
+            onChange={(e) => {
+              const sanitized = e.target.value.replace(/\D/g, "");
+              setPrestonEmployee({ ...prestonEmployee, officePhone: sanitized });
+            }}
+            helperText="Numbers only"
           />
 
           <Input
@@ -382,86 +476,87 @@ export default function WorkspacePage() {
             id="email_address"
             type="email"
             placeholder="josh@prestonandco.com.au"
-            value={productionEmployee.email}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, email: e.target.value })}
+            value={prestonEmployee.email}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, email: e.target.value })}
+            error={getEmailError(prestonEmployee.email || "")}
           />
 
           <Input
             label="Website URL"
             id="website_url"
             placeholder="prestonandco.com.au"
-            value={productionEmployee.website}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, website: e.target.value })}
+            value={prestonEmployee.website}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, website: e.target.value })}
           />
 
           <Input
             label="Tagline"
             id="tagline"
             placeholder="FROM COUNTRY TO THE COAST."
-            value={productionEmployee.tagline || ""}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, tagline: e.target.value })}
+            value={prestonEmployee.tagline || ""}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, tagline: e.target.value })}
           />
 
           <Input
             label="Footer Text"
             id="footer_text"
             placeholder="Proudly servicing Sunshine Coast & Surrounds"
-            value={productionEmployee.footerText || ""}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, footerText: e.target.value })}
+            value={prestonEmployee.footerText || ""}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, footerText: e.target.value })}
           />
 
           <Input
             label="Social Handle"
             id="social_handle"
             placeholder="@prestonandco_propertybuyers"
-            value={productionEmployee.socialHandle || ""}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, socialHandle: e.target.value })}
+            value={prestonEmployee.socialHandle || ""}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, socialHandle: e.target.value })}
           />
 
           <Input
             label="Copyright Text"
             id="copyright_text"
             placeholder="Copyright ©PRESTON & CO"
-            value={productionEmployee.copyright || ""}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, copyright: e.target.value })}
+            value={prestonEmployee.copyright || ""}
+            onChange={(e) => setPrestonEmployee({ ...prestonEmployee, copyright: e.target.value })}
           />
 
           <div className="space-y-4">
             <h3 className="font-headline-sm text-on-surface">Images</h3>
             <Upload 
               label="Logo Image (220x220)" 
-              onFileSelect={(file) => handleUpload(file, prestonLogo)}
+              onFileSelect={(file) => handleUpload(file, prestonLogo, "preston", "logoImage")}
               uploading={prestonLogo.uploadState.uploading}
               progress={prestonLogo.uploadState.progress}
-              imageUrl={prestonLogo.uploadState.imageUrl}
-              onReplace={prestonLogo.resetUpload}
+              imageUrl={prestonEmployee.logoImage || null}
+              onRemove={() => handleRemoveUpload("preston", "logoImage")}
               error={prestonLogo.uploadState.error || undefined}
             />
             <Upload 
               label="Phone Icon (24x24)" 
-              onFileSelect={(file) => handleUpload(file, prestonPhoneIcon)}
+              onFileSelect={(file) => handleUpload(file, prestonPhoneIcon, "preston", "phoneIcon")}
               uploading={prestonPhoneIcon.uploadState.uploading}
               progress={prestonPhoneIcon.uploadState.progress}
-              imageUrl={prestonPhoneIcon.uploadState.imageUrl}
-              onReplace={prestonPhoneIcon.resetUpload}
+              imageUrl={prestonEmployee.phoneIcon || null}
+              onRemove={() => handleRemoveUpload("preston", "phoneIcon")}
               error={prestonPhoneIcon.uploadState.error || undefined}
             />
             <Upload 
               label="Email Icon (24x24)" 
-              onFileSelect={(file) => handleUpload(file, prestonEmailIcon)}
+              onFileSelect={(file) => handleUpload(file, prestonEmailIcon, "preston", "emailIcon")}
               uploading={prestonEmailIcon.uploadState.uploading}
               progress={prestonEmailIcon.uploadState.progress}
-              imageUrl={prestonEmailIcon.uploadState.imageUrl}
-              onReplace={prestonEmailIcon.resetUpload}
+              imageUrl={prestonEmployee.emailIcon || null}
+              onRemove={() => handleRemoveUpload("preston", "emailIcon")}
               error={prestonEmailIcon.uploadState.error || undefined}
             />
             <Upload 
               label="Website Icon (24x24)" 
-              onFileSelect={(file) => handleUpload(file, prestonWebsiteIcon)}
+              onFileSelect={(file) => handleUpload(file, prestonWebsiteIcon, "preston", "websiteIcon")}
               uploading={prestonWebsiteIcon.uploadState.uploading}
               progress={prestonWebsiteIcon.uploadState.progress}
-              imageUrl={prestonWebsiteIcon.uploadState.imageUrl}
-              onReplace={prestonWebsiteIcon.resetUpload}
+              imageUrl={prestonEmployee.websiteIcon || null}
+              onRemove={() => handleRemoveUpload("preston", "websiteIcon")}
               error={prestonWebsiteIcon.uploadState.error || undefined}
             />
           </div>
@@ -477,19 +572,19 @@ export default function WorkspacePage() {
             label="Full Name"
             id="full_name"
             placeholder="Victoria Blankenship"
-            value={productionEmployee.name}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, name: e.target.value })}
+            value={foxEmployee.name}
+            onChange={(e) => setFoxEmployee({ ...foxEmployee, name: e.target.value })}
           />
 
           <Input
             label="Job Title"
             id="job_title"
             placeholder="OPERATIONS ASSISTANT"
-            value={productionEmployee.title}
+            value={foxEmployee.title}
             onChange={(e) => {
-              const words = e.target.value.split(' ').filter(w => w.length > 0);
+              const words = e.target.value.split(" ").filter((w) => w.length > 0);
               if (words.length <= 4) {
-                setProductionEmployee({ ...productionEmployee, title: e.target.value });
+                setFoxEmployee({ ...foxEmployee, title: e.target.value });
               }
             }}
             helperText="Maximum 4 words"
@@ -499,16 +594,24 @@ export default function WorkspacePage() {
             <Input
               label="Office Phone"
               id="office_phone"
-              placeholder="(512) 327-1000"
-              value={productionEmployee.officePhone}
-              onChange={(e) => setProductionEmployee({ ...productionEmployee, officePhone: e.target.value })}
+              placeholder="5123271000"
+              value={foxEmployee.officePhone}
+              onChange={(e) => {
+                const sanitized = e.target.value.replace(/\D/g, "");
+                setFoxEmployee({ ...foxEmployee, officePhone: sanitized });
+              }}
+              helperText="Numbers only"
             />
             <Input
               label="Extension"
               id="extension"
               placeholder="129"
-              value={productionEmployee.officePhoneExt || ""}
-              onChange={(e) => setProductionEmployee({ ...productionEmployee, officePhoneExt: e.target.value })}
+              value={foxEmployee.officePhoneExt || ""}
+              onChange={(e) => {
+                const sanitized = e.target.value.replace(/\D/g, "").slice(0, 3);
+                setFoxEmployee({ ...foxEmployee, officePhoneExt: sanitized });
+              }}
+              helperText="Numbers only, maximum 3 digits"
             />
           </div>
 
@@ -517,54 +620,55 @@ export default function WorkspacePage() {
             id="email_address"
             type="email"
             placeholder="victoria@thefoxalliance.com"
-            value={productionEmployee.email}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, email: e.target.value })}
+            value={foxEmployee.email}
+            onChange={(e) => setFoxEmployee({ ...foxEmployee, email: e.target.value })}
+            error={getEmailError(foxEmployee.email || "")}
           />
 
           <Input
             label="Website URL"
             id="website_url"
             placeholder="thefoxalliance.com"
-            value={productionEmployee.website}
-            onChange={(e) => setProductionEmployee({ ...productionEmployee, website: e.target.value })}
+            value={foxEmployee.website}
+            onChange={(e) => setFoxEmployee({ ...foxEmployee, website: e.target.value })}
           />
 
           <div className="space-y-4">
             <h3 className="font-headline-sm text-on-surface">Images</h3>
             <Upload 
               label="Profile Headshot (130x130, circular)" 
-              onFileSelect={(file) => handleUpload(file, foxHeadshot)}
+              onFileSelect={(file) => handleUpload(file, foxHeadshot, "fox", "headshot")}
               uploading={foxHeadshot.uploadState.uploading}
               progress={foxHeadshot.uploadState.progress}
-              imageUrl={foxHeadshot.uploadState.imageUrl}
-              onReplace={foxHeadshot.resetUpload}
+              imageUrl={foxEmployee.headshot || null}
+              onRemove={() => handleRemoveUpload("fox", "headshot")}
               error={foxHeadshot.uploadState.error || undefined}
             />
             <Upload 
               label="Badge Overlay (Inc 5000 - 52x52)" 
-              onFileSelect={(file) => handleUpload(file, foxBadgeOverlay)}
+              onFileSelect={(file) => handleUpload(file, foxBadgeOverlay, "fox", "badgeOverlay")}
               uploading={foxBadgeOverlay.uploadState.uploading}
               progress={foxBadgeOverlay.uploadState.progress}
-              imageUrl={foxBadgeOverlay.uploadState.imageUrl}
-              onReplace={foxBadgeOverlay.resetUpload}
+              imageUrl={foxEmployee.badgeOverlay || null}
+              onRemove={() => handleRemoveUpload("fox", "badgeOverlay")}
               error={foxBadgeOverlay.uploadState.error || undefined}
             />
             <Upload 
               label="Forbes Badge (100x100)" 
-              onFileSelect={(file) => handleUpload(file, foxBadge)}
+              onFileSelect={(file) => handleUpload(file, foxBadge, "fox", "badge")}
               uploading={foxBadge.uploadState.uploading}
               progress={foxBadge.uploadState.progress}
-              imageUrl={foxBadge.uploadState.imageUrl}
-              onReplace={foxBadge.resetUpload}
+              imageUrl={foxEmployee.badge || null}
+              onRemove={() => handleRemoveUpload("fox", "badge")}
               error={foxBadge.uploadState.error || undefined}
             />
             <Upload 
               label="Company Logo (320px wide)" 
-              onFileSelect={(file) => handleUpload(file, foxLogo)}
+              onFileSelect={(file) => handleUpload(file, foxLogo, "fox", "logoImage")}
               uploading={foxLogo.uploadState.uploading}
               progress={foxLogo.uploadState.progress}
-              imageUrl={foxLogo.uploadState.imageUrl}
-              onReplace={foxLogo.resetUpload}
+              imageUrl={foxEmployee.logoImage || null}
+              onRemove={() => handleRemoveUpload("fox", "logoImage")}
               error={foxLogo.uploadState.error || undefined}
             />
           </div>
@@ -577,10 +681,10 @@ export default function WorkspacePage() {
                 className="text-xs"
                 onClick={() => {
                   const newSocials = [
-                    ...(productionEmployee.socialLinks || []),
-                    { platform: "", iconUrl: "", profileUrl: "" },
+                    ...(foxEmployee.socialLinks || []),
+                    { platform: "Social Platform", iconUrl: "", profileUrl: "" },
                   ];
-                  setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
+                  setFoxEmployee({ ...foxEmployee, socialLinks: newSocials });
                 }}
               >
                 <span className="material-symbols-outlined text-[16px]">add</span>
@@ -588,48 +692,38 @@ export default function WorkspacePage() {
               </Button>
             </div>
 
-            {(productionEmployee.socialLinks || []).map((social, index) => (
-              <div key={index} className="border border-outline-variant rounded-lg p-4 space-y-3">
+            {(foxEmployee.socialLinks || []).map((social, socialIdx) => (
+              <div key={socialIdx} className="border border-outline-variant rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-label-md text-on-surface">Social Icon {index + 1}</span>
+                  <span className="font-label-md text-on-surface font-semibold">Social Icon {socialIdx + 1}</span>
                   <button
                     type="button"
-                    className="text-error"
+                    className="text-error animate-fade-in"
                     onClick={() => {
-                      const newSocials = productionEmployee.socialLinks?.filter((_, i) => i !== index) || [];
-                      setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
+                      const newSocials = foxEmployee.socialLinks?.filter((_, i) => i !== socialIdx) || [];
+                      setFoxEmployee({ ...foxEmployee, socialLinks: newSocials });
                     }}
                   >
                     <span className="material-symbols-outlined text-[20px]">delete</span>
                   </button>
                 </div>
-                <Input
-                  label="Platform Name"
-                  placeholder="Instagram"
-                  value={social.platform}
-                  onChange={(e) => {
-                    const newSocials = [...(productionEmployee.socialLinks || [])];
-                    newSocials[index].platform = e.target.value;
-                    setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
-                  }}
-                />
                 <Upload 
                   label="Icon Image (24x24)" 
-                  onFileSelect={(file) => handleSocialIconUpload(file, index)}
-                  uploading={foxSocialIconUploads[index]?.uploading || false}
-                  progress={foxSocialIconUploads[index]?.progress || 0}
-                  imageUrl={social.iconUrl || foxSocialIconUploads[index]?.imageUrl || null}
-                  onReplace={() => resetSocialIconUpload(index)}
-                  error={foxSocialIconUploads[index]?.error || undefined}
+                  onFileSelect={(file) => handleSocialIconUpload(file, socialIdx)}
+                  uploading={foxSocialIconUploads[socialIdx]?.uploading || false}
+                  progress={foxSocialIconUploads[socialIdx]?.progress || 0}
+                  imageUrl={social.iconUrl || foxSocialIconUploads[socialIdx]?.imageUrl || null}
+                  onReplace={() => resetSocialIconUpload(socialIdx)}
+                  error={foxSocialIconUploads[socialIdx]?.error || undefined}
                 />
                 <Input
                   label="Profile URL"
                   placeholder="https://instagram.com/username"
                   value={social.profileUrl}
                   onChange={(e) => {
-                    const newSocials = [...(productionEmployee.socialLinks || [])];
-                    newSocials[index].profileUrl = e.target.value;
-                    setProductionEmployee({ ...productionEmployee, socialLinks: newSocials });
+                    const newSocials = [...(foxEmployee.socialLinks || [])];
+                    newSocials[socialIdx].profileUrl = e.target.value;
+                    setFoxEmployee({ ...foxEmployee, socialLinks: newSocials });
                   }}
                 />
               </div>
@@ -640,6 +734,10 @@ export default function WorkspacePage() {
     }
 
     return null;
+  };
+
+  const handleNewSignature = () => {
+    window.location.href = "/#template-selection";
   };
 
   return (
@@ -654,18 +752,19 @@ export default function WorkspacePage() {
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         isMobileOpen={isMobileSidebarOpen}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
+        onNewSignature={handleNewSignature}
       />
 
       {/* Main Canvas Area */}
       <main
-        className={`transition-all duration-300 pt-16 min-h-screen bg-surface ${
-          isSidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+        className={`transition-all duration-300 pt-16 min-h-screen bg-surface pl-0 ${
+          isSidebarCollapsed ? "md:pl-20" : "md:pl-64"
         }`}
       >
         <div className="flex flex-col lg:flex-row min-h-[calc(100vh-64px)] overflow-hidden">
           {/* Left Form Section (40%) */}
-          <section className="w-full lg:w-[40%] p-6 lg:p-10 bg-white border-r border-outline-variant overflow-y-auto">
-            <div className="max-w-md mx-auto">
+          <section className="w-full lg:w-[40%] p-6 lg:p-10 pb-28 lg:pb-32 bg-white border-r border-outline-variant overflow-y-auto">
+            <div className="max-w-md mx-auto pb-12">
               <div className="mb-10 text-left">
                 <h1 className="font-headline-md text-on-surface mb-2 text-2xl font-bold">
                   Employee Details
@@ -674,21 +773,6 @@ export default function WorkspacePage() {
                   Fill in the professional information to populate the signature template.
                 </p>
               </div>
-
-              {/* Avatar Headshot Upload - Only show for templates that need it */}
-              {selectedTemplate !== "template-preston" && (
-                <div className="mb-8">
-                  <Upload 
-                    label="Headshot Photo" 
-                    onFileSelect={(file) => handleUpload(file, stitchAvatar)}
-                    uploading={stitchAvatar.uploadState.uploading}
-                    progress={stitchAvatar.uploadState.progress}
-                    imageUrl={stitchAvatar.uploadState.imageUrl}
-                    onReplace={stitchAvatar.resetUpload}
-                    error={stitchAvatar.uploadState.error || undefined}
-                  />
-                </div>
-              )}
 
               {/* Dynamic Form Fields */}
               {renderForm()}
@@ -748,12 +832,24 @@ export default function WorkspacePage() {
                 </div>
 
                 {/* Outer Scroll Area - items-start for top alignment with hidden scrollbar */}
-                <div className="signature-preview-container signature-preview-checkerboard flex-grow overflow-x-auto overflow-y-auto p-6 flex items-start justify-center" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <div 
+                  ref={containerRef}
+                  className="signature-preview-container signature-preview-checkerboard flex-grow overflow-x-auto overflow-y-auto p-6 flex items-start justify-center" 
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                >
                   <div 
-                    className={`transition-all duration-300 origin-top ${
-                      previewMode === "mobile" ? "scale-[0.45]" : "scale-[0.65]"
-                    }`}
-                    style={{ width: "600px", maxWidth: "600px", minWidth: "600px" }}
+                    className="transition-all duration-300 origin-top"
+                    style={{ 
+                      width: "600px", 
+                      maxWidth: "600px", 
+                      minWidth: "600px",
+                      transform: `scale(${
+                        previewMode === "mobile" 
+                          ? Math.min((containerWidth - 48) / 600, 0.45) 
+                          : Math.min((containerWidth - 48) / 600, 0.65)
+                      })`,
+                      transformOrigin: "top center"
+                    }}
                   >
                     {!isLoading && renderPreview()}
                     {isLoading && (
@@ -764,19 +860,6 @@ export default function WorkspacePage() {
                   </div>
                 </div>
               </div>
-
-              {/* Bottom Action Triggers */}
-              <div className="mt-6 flex justify-end gap-3">
-                <Button variant="outline">Save Draft</Button>
-                <Link href="/export" className="flex">
-                  <Button variant="primary">
-                    Continue to Export
-                    <span className="material-symbols-outlined" data-icon="arrow_forward">
-                      arrow_forward
-                    </span>
-                  </Button>
-                </Link>
-              </div>
             </div>
           </section>
         </div>
@@ -785,11 +868,20 @@ export default function WorkspacePage() {
       {/* Floating Mobile Sidebar Trigger (Bottom Left) */}
       <button
         onClick={() => setIsMobileSidebarOpen(true)}
-        className="lg:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
+        className="md:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
         title="Open Menu"
       >
         <span className="material-symbols-outlined text-[24px]">menu</span>
       </button>
+
+      {/* Shared Bottom Navigation component */}
+      <BottomNavigation
+        step={2}
+        backHref="/"
+        nextHref="/export"
+        isSidebarCollapsed={isSidebarCollapsed}
+        statusText={`Editing ${selectedTemplate === "template-preston" ? "Preston & Co" : "Fox Alliance"}`}
+      />
 
       {/* Toast Notifications */}
       {toast.show && (

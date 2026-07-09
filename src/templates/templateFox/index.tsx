@@ -1,5 +1,6 @@
 import React from "react";
 import { EmployeeData } from "@/types/employee";
+import { mergeEmployeeData } from "@/utils/mergeData";
 
 export interface TemplateFoxProps {
   data?: EmployeeData;
@@ -43,7 +44,7 @@ export const generateFoxFullHTML = (data?: EmployeeData): string => {
     ],
   };
 
-  const employeeData = { ...defaultData, ...data };
+  const employeeData = mergeEmployeeData(defaultData, data);
 
   // Build social icons HTML dynamically
   const socialIconsHTML = (employeeData.socialLinks || [])
@@ -51,7 +52,7 @@ export const generateFoxFullHTML = (data?: EmployeeData): string => {
       ${index > 0 ? '<td width="8" style="width: 8px; font-size: 1px; line-height: 1px;">&nbsp;</td>' : ''}
       <td align="center" valign="middle" width="24" height="24" class="social-icon-cell" style="width: 24px; height: 24px; line-height: 0;">
         <a href="${social.profileUrl}" target="_blank" style="display: block; text-decoration: none; line-height: 0;">
-          <img class="social-icon-img" src="${social.iconUrl}" width="24" height="24" style="display: block; margin: 0 auto; width: 24px; height: 24px; border: 0;" alt="${social.platform}" />
+          <img class="social-icon-img" crossorigin="anonymous" src="${social.iconUrl}" width="24" height="24" style="display: block; margin: 0 auto; width: 24px; height: 24px; border: 0;" alt="${social.platform}" />
         </a>
       </td>
     `).join("");
@@ -218,7 +219,7 @@ export const generateFoxFullHTML = (data?: EmployeeData): string => {
                                                     <tr class="profile-bg-bottom-row">
                                                         <td class="profile-bg-left-td" width="78" height="52" style="width: 78px; height: 52px; font-size: 1px; line-height: 1px; padding: 0;">&nbsp;</td>
                                                         <td class="profile-bg-right-td" width="52" height="52" valign="bottom" align="right" style="width: 52px; height: 52px; padding: 0;">
-                                                            <img class="badge-overlap-img" src="${employeeData.badgeOverlay}" width="52" height="52" style="display: block; width: 52px; height: 52px; border: 0;" alt="Inc 5000" />
+                                                            <img class="badge-overlap-img" crossorigin="anonymous" src="${employeeData.badgeOverlay}" width="52" height="52" style="display: block; width: 52px; height: 52px; border: 0;" alt="Inc 5000" />
                                                         </td>
                                                     </tr>
                                                 </table>
@@ -281,11 +282,11 @@ export const generateFoxFullHTML = (data?: EmployeeData): string => {
                                                                         </table>
                                                                     </td>
                                                                 </tr>
-                                                            </table>
+                                                             </table>
                                                         </td>
                                                         <td width="15" class="spacer-cell-3 spacer-cell" style="width: 15px; min-width: 15px; font-size: 1px; line-height: 1px;">&nbsp;</td>
                                                         <td valign="top" width="100" class="badge-cell" style="width: 100px; text-align: right; padding: 0;">
-                                                            <img class="badge-image" src="${employeeData.badge}" width="100" height="100" style="display: block; width: 100px; height: 100px; border: 0;" alt="Forbes Badge" />
+                                                            <img class="badge-image" crossorigin="anonymous" src="${employeeData.badge}" width="100" height="100" style="display: block; width: 100px; height: 100px; border: 0;" alt="Forbes Badge" />
                                                         </td>
                                                     </tr>
                                                 </table>
@@ -296,7 +297,7 @@ export const generateFoxFullHTML = (data?: EmployeeData): string => {
                                         </tr>
                                         <tr>
                                             <td class="logo-cell" align="left" style="padding: 0;">
-                                                <img class="logo-image" src="${employeeData.logoImage}" width="320" style="display: block; width: 320px; height: auto; border: 0; margin-top: 20px;" alt="Fox Alliance Logo" />
+                                                <img class="logo-image" crossorigin="anonymous" src="${employeeData.logoImage}" width="320" style="display: block; width: 320px; height: auto; border: 0; margin-top: 20px;" alt="Fox Alliance Logo" />
                                             </td>
                                         </tr>
                                     </table>
@@ -353,7 +354,7 @@ export const TemplateFox: React.FC<TemplateFoxProps> = ({ data, mode = "signatur
     ],
   };
 
-  const employeeData = { ...defaultData, ...data };
+  const employeeData = mergeEmployeeData(defaultData, data);
 
   if (mode === "card") {
     return (
@@ -386,7 +387,7 @@ export const TemplateFox: React.FC<TemplateFoxProps> = ({ data, mode = "signatur
       ${index > 0 ? '<td width="8" style="width: 8px; font-size: 1px; line-height: 1px;">&nbsp;</td>' : ''}
       <td align="center" valign="middle" width="24" height="24" class="social-icon-cell" style="width: 24px; height: 24px; line-height: 0;">
         <a href="${social.profileUrl}" target="_blank" style="display: block; text-decoration: none; line-height: 0;">
-          <img class="social-icon-img" src="${social.iconUrl}" width="24" height="24" style="display: block; margin: 0 auto; width: 24px; height: 24px; border: 0;" alt="${social.platform}" />
+          <img class="social-icon-img" crossorigin="anonymous" src="${social.iconUrl}" width="24" height="24" style="display: block; margin: 0 auto; width: 24px; height: 24px; border: 0;" alt="${social.platform}" />
         </a>
       </td>
     `).join("");
@@ -513,7 +514,7 @@ body { mso-line-height-rule: exactly; }
 <tr class="profile-bg-bottom-row">
 <td class="profile-bg-left-td" width="78" height="52" style="width: 78px; height: 52px; font-size: 1px; line-height: 1px; padding: 0;">&nbsp;</td>
 <td class="profile-bg-right-td" width="52" height="52" valign="bottom" align="right" style="width: 52px; height: 52px; padding: 0;">
-<img class="badge-overlap-img" src="${employeeData.badgeOverlay}" width="52" height="52" style="display: block; width: 52px; height: 52px; border: 0;" alt="Inc 5000" />
+<img class="badge-overlap-img" crossorigin="anonymous" src="${employeeData.badgeOverlay}" width="52" height="52" style="display: block; width: 52px; height: 52px; border: 0;" alt="Inc 5000" />
 </td>
 </tr>
 </table>
@@ -580,7 +581,7 @@ ${socialIconsHTML}
 </td>
 <td width="15" class="spacer-cell-3 spacer-cell" style="width: 15px; min-width: 15px; font-size: 1px; line-height: 1px;">&nbsp;</td>
 <td valign="top" width="100" class="badge-cell" style="width: 100px; text-align: right; padding: 0;">
-<img class="badge-image" src="${employeeData.badge}" width="100" height="100" style="display: block; width: 100px; height: 100px; border: 0;" alt="Forbes Badge" />
+<img class="badge-image" crossorigin="anonymous" src="${employeeData.badge}" width="100" height="100" style="display: block; width: 100px; height: 100px; border: 0;" alt="Forbes Badge" />
 </td>
 </tr>
 </table>
@@ -591,7 +592,7 @@ ${socialIconsHTML}
 </tr>
 <tr>
 <td class="logo-cell" align="left" style="padding: 0;">
-<img class="logo-image" src="${employeeData.logoImage}" width="320" style="display: block; width: 320px; height: auto; border: 0; margin-top: 20px;" alt="Fox Alliance Logo" />
+<img class="logo-image" crossorigin="anonymous" src="${employeeData.logoImage}" width="320" style="display: block; width: 320px; height: auto; border: 0; margin-top: 20px;" alt="Fox Alliance Logo" />
 </td>
 </tr>
 </table>

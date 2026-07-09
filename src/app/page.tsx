@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import React, { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TemplateSelector } from "@/components/sections/TemplateSelector";
 import { Button } from "@/components/ui/Button";
-import { brandLogo } from "@/utils/templateImages";
+import { BottomNavigation } from "@/components/layout/BottomNavigation";
 
 export default function Home() {
   // Setup selected template state, defaults to template-preston (Preston & Co)
@@ -15,6 +13,28 @@ export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const selectionRef = useRef<HTMLDivElement>(null);
+
+  // Set default collapsed state for tablet on mount/resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        setIsSidebarCollapsed(true);
+      } else if (window.innerWidth >= 1024) {
+        setIsSidebarCollapsed(false);
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Load selected template from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("selectedTemplate");
+    if (saved) {
+      setSelectedTemplate(saved);
+    }
+  }, []);
 
   // Save selected template to localStorage whenever it changes
   const handleSelectTemplate = (templateId: string) => {
@@ -24,10 +44,6 @@ export default function Home() {
 
   const getSelectionStatusText = () => {
     switch (selectedTemplate) {
-      case "template-1":
-        return "Modern Minimalist selected";
-      case "template-2":
-        return "Classic Corporate selected";
       case "template-preston":
         return "Preston & Co selected";
       case "template-fox":
@@ -35,6 +51,10 @@ export default function Home() {
       default:
         return "No template selected";
     }
+  };
+
+  const handleNewSignature = () => {
+    selectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -49,12 +69,13 @@ export default function Home() {
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         isMobileOpen={isMobileSidebarOpen}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
+        onNewSignature={handleNewSignature}
       />
 
       {/* Main Content Area */}
       <main
-        className={`transition-all duration-300 pt-16 pb-24 min-h-screen ${
-          isSidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+        className={`transition-all duration-300 pt-16 pb-24 min-h-screen pl-0 ${
+          isSidebarCollapsed ? "md:pl-20" : "md:pl-64"
         }`}
       >
         {/* High-Impact Hero Section */}
@@ -118,38 +139,24 @@ export default function Home() {
       {/* Floating Mobile Sidebar Trigger (Bottom Left) */}
       <button
         onClick={() => setIsMobileSidebarOpen(true)}
-        className="lg:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
+        className="md:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
         title="Open Menu"
       >
         <span className="material-symbols-outlined text-[24px]">menu</span>
       </button>
 
       {/* Floating Footer Action Bar */}
-      <footer
-        className={`fixed bottom-0 right-0 h-20 bg-surface border-t border-outline-variant px-4 sm:px-container-padding flex items-center justify-between z-50 transition-all duration-300 ${
-          isSidebarCollapsed ? "lg:left-20" : "lg:left-64"
-        } left-0`}
-      >
-        <div className="flex flex-col text-left">
-          <span className="font-label-md text-[10px] sm:text-xs text-on-surface-variant uppercase tracking-wider">
-            Step 1 of 3
-          </span>
-          <span className="font-body-md text-xs sm:text-sm text-on-surface font-semibold hidden sm:block" id="selection-status">
-            {getSelectionStatusText()}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-stack-md">
-          <Button variant="outline" className="px-3 sm:px-6">Cancel</Button>
-          <Link href="/workspace" className="flex">
-            <Button variant="primary" className="px-3 sm:px-6 gap-1 sm:gap-2">
-              Next Step
-              <span className="material-symbols-outlined text-[16px] sm:text-[20px]" data-icon="arrow_forward">
-                arrow_forward
-              </span>
-            </Button>
-          </Link>
-        </div>
-      </footer>
+      <BottomNavigation
+        step={1}
+        nextHref="/workspace"
+        isSidebarCollapsed={isSidebarCollapsed}
+        statusText={getSelectionStatusText()}
+        backLabel="Cancel"
+        onBackClick={() => {
+          setSelectedTemplate("template-preston");
+          localStorage.setItem("selectedTemplate", "template-preston");
+        }}
+      />
     </>
   );
 }

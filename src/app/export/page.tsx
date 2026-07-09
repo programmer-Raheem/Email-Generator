@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/Button";
-import { TemplateOne } from "@/templates/templateOne";
-import { TemplateTwo } from "@/templates/templateTwo";
+import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { TemplatePreston } from "@/templates/templatePreston";
 import { TemplateFox } from "@/templates/templateFox";
-import { EmployeeDetails, EmployeeData } from "@/types/employee";
-import { brandLogo } from "@/utils/templateImages";
+import { EmployeeData } from "@/types/employee";
 
 export default function ExportPage() {
   const [showToast, setShowToast] = useState<boolean>(false);
@@ -20,10 +17,27 @@ export default function ExportPage() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [stitchEmployee, setStitchEmployee] = useState<EmployeeDetails | null>(null);
-  const [productionEmployee, setProductionEmployee] = useState<EmployeeData | null>(null);
 
-  // Load selected template and employee data from localStorage
+  // States for each template
+  const [prestonEmployee, setPrestonEmployee] = useState<EmployeeData | null>(null);
+  const [foxEmployee, setFoxEmployee] = useState<EmployeeData | null>(null);
+
+  // ResizeObserver for responsive scaling of the preview card
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(600);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        setContainerWidth(entry.contentRect.width);
+      }
+    });
+    resizeObserver.observe(containerRef.current);
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  // Load selected template and separate employee data from localStorage
   useEffect(() => {
     const saved = localStorage.getItem("selectedTemplate");
     if (saved) {
@@ -32,22 +46,21 @@ export default function ExportPage() {
       setSelectedTemplate("template-preston"); // Default fallback
     }
 
-    // Load saved employee data
-    const savedProductionEmployee = localStorage.getItem("productionEmployee");
-    if (savedProductionEmployee) {
+    const savedPreston = localStorage.getItem("prestonEmployee");
+    if (savedPreston) {
       try {
-        setProductionEmployee(JSON.parse(savedProductionEmployee));
+        setPrestonEmployee(JSON.parse(savedPreston));
       } catch (e) {
-        console.error("Failed to parse saved production employee data", e);
+        console.error("Failed to parse saved preston data", e);
       }
     }
 
-    const savedStitchEmployee = localStorage.getItem("stitchEmployee");
-    if (savedStitchEmployee) {
+    const savedFox = localStorage.getItem("foxEmployee");
+    if (savedFox) {
       try {
-        setStitchEmployee(JSON.parse(savedStitchEmployee));
+        setFoxEmployee(JSON.parse(savedFox));
       } catch (e) {
-        console.error("Failed to parse saved stitch employee data", e);
+        console.error("Failed to parse saved fox data", e);
       }
     }
 
@@ -60,7 +73,18 @@ export default function ExportPage() {
     setShowToast(true);
     setTimeout(() => {
       setShowToast(false);
-    }, 2000);
+    }, 2500);
+  };
+
+  // Get active template data
+  const getActiveEmployeeData = () => {
+    if (selectedTemplate === "template-preston") {
+      return prestonEmployee;
+    }
+    if (selectedTemplate === "template-fox") {
+      return foxEmployee;
+    }
+    return null;
   };
 
   // 1. Copies the actual styled element to clipboard as a rich text layout
@@ -81,7 +105,6 @@ export default function ExportPage() {
       triggerToast("Signature layout copied successfully!");
     } catch (err) {
       console.error("Failed to copy signature: ", err);
-      // Fallback to text copy if ClipboardItem is not fully supported in the user agent
       try {
         const text = container.innerText || "";
         await navigator.clipboard.writeText(text);
@@ -96,17 +119,15 @@ export default function ExportPage() {
   const handleCopyHTML = async () => {
     try {
       let completeHTML = "";
+      const activeData = getActiveEmployeeData();
       
-      if (selectedTemplate === "template-preston" && productionEmployee) {
-        // Import and use the generatePrestonFullHTML function
+      if (selectedTemplate === "template-preston" && activeData) {
         const { generatePrestonFullHTML } = await import("@/templates/templatePreston");
-        completeHTML = generatePrestonFullHTML(productionEmployee);
-      } else if (selectedTemplate === "template-fox" && productionEmployee) {
-        // Import and use the generateFoxFullHTML function
+        completeHTML = generatePrestonFullHTML(activeData);
+      } else if (selectedTemplate === "template-fox" && activeData) {
         const { generateFoxFullHTML } = await import("@/templates/templateFox");
-        completeHTML = generateFoxFullHTML(productionEmployee);
+        completeHTML = generateFoxFullHTML(activeData);
       } else {
-        // For Stitch templates, use current method
         const container = document.getElementById("rendered-signature-container");
         if (!container) return;
         const innerHTML = container.innerHTML;
@@ -115,9 +136,8 @@ export default function ExportPage() {
 <head>
   <meta charset="utf-8">
   <title>Email Signature</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
-<body style="margin: 0; padding: 24px; font-family: 'Inter', sans-serif;">
+<body style="margin: 0; padding: 24px; font-family: sans-serif;">
   ${innerHTML}
 </body>
 </html>`;
@@ -134,17 +154,15 @@ export default function ExportPage() {
   const handleDownloadHTML = async () => {
     try {
       let fullHtmlContent = "";
+      const activeData = getActiveEmployeeData();
       
-      if (selectedTemplate === "template-preston" && productionEmployee) {
-        // Use complete original HTML for Preston
+      if (selectedTemplate === "template-preston" && activeData) {
         const { generatePrestonFullHTML } = await import("@/templates/templatePreston");
-        fullHtmlContent = generatePrestonFullHTML(productionEmployee);
-      } else if (selectedTemplate === "template-fox" && productionEmployee) {
-        // Use complete original HTML for Fox
+        fullHtmlContent = generatePrestonFullHTML(activeData);
+      } else if (selectedTemplate === "template-fox" && activeData) {
         const { generateFoxFullHTML } = await import("@/templates/templateFox");
-        fullHtmlContent = generateFoxFullHTML(productionEmployee);
+        fullHtmlContent = generateFoxFullHTML(activeData);
       } else {
-        // For Stitch templates
         const container = document.getElementById("rendered-signature-container");
         if (!container) return;
         const innerHTML = container.innerHTML;
@@ -153,9 +171,8 @@ export default function ExportPage() {
 <head>
   <meta charset="utf-8">
   <title>Email Signature</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
-<body style="margin: 0; padding: 24px; font-family: 'Inter', sans-serif;">
+<body style="margin: 0; padding: 24px; font-family: sans-serif;">
   ${innerHTML}
 </body>
 </html>`;
@@ -175,6 +192,64 @@ export default function ExportPage() {
     }
   };
 
+  // 4. Client-side PNG Capture
+  const handleExportAsImage = async () => {
+    const container = document.getElementById("rendered-signature-container");
+    if (!container) return;
+
+    try {
+      triggerToast("Generating PNG image... Please wait.");
+      const { toPng } = await import("html-to-image");
+
+      // Wait for all images inside the container to be fully loaded
+      const images = container.getElementsByTagName("img");
+      const promises = Array.from(images).map(
+        (img) =>
+          new Promise((resolve) => {
+            if (img.complete) resolve(true);
+            else {
+              img.onload = () => resolve(true);
+              img.onerror = () => resolve(true);
+            }
+          })
+      );
+      await Promise.all(promises);
+
+      // Perform PNG rendering with default scale to ensure sharpness
+      const dataUrl = await toPng(container, {
+        backgroundColor: "#ffffff",
+        style: {
+          transform: "scale(1)",
+          transformOrigin: "top left",
+          width: "600px",
+        },
+        width: 600,
+        height: container.offsetHeight,
+        cacheBust: true,
+        skipFonts: true,
+        styleSheetsFilter: (sheet: CSSStyleSheet) => {
+          try {
+            const rules = sheet.cssRules;
+            return true;
+          } catch (e) {
+            return false;
+          }
+        },
+      } as any);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.download = `${selectedTemplate}-signature.png`;
+      downloadLink.href = dataUrl;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      triggerToast("Signature exported as PNG successfully!");
+    } catch (error) {
+      console.error("Failed to export signature as image:", error);
+      triggerToast("Image export failed. Clean up cache and try again.");
+    }
+  };
+
   // Interactive mouse tilt calculations
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const cardRect = e.currentTarget.getBoundingClientRect();
@@ -183,7 +258,6 @@ export default function ExportPage() {
     const xCenter = cardRect.width / 2;
     const yCenter = cardRect.height / 2;
 
-    // Scale down rotations to maintain a subtle, premium look
     const rotateX = (yCoord - yCenter) / 45;
     const rotateY = (xCenter - xCoord) / 45;
 
@@ -200,23 +274,28 @@ export default function ExportPage() {
     });
   };
 
+  const handleNewSignature = () => {
+    window.location.href = "/#template-selection";
+  };
+
   return (
     <>
       {/* Top Header */}
       <Header activeTab="export" />
 
       {/* Mobile-only Sidebar drawer */}
-      <div className="lg:hidden">
+      <div className="md:hidden">
         <Sidebar
           activeItem="review"
           isCollapsed={true}
           isMobileOpen={isMobileSidebarOpen}
           onMobileClose={() => setIsMobileSidebarOpen(false)}
+          onNewSignature={handleNewSignature}
         />
       </div>
 
       {/* Main Full-Width Content Container */}
-      <main className="pt-24 pb-12 px-container-padding max-w-7xl mx-auto min-h-screen">
+      <main className="pt-24 pb-32 px-container-padding max-w-7xl mx-auto min-h-screen">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* Left Column: Success Details & Action List (5 Cols) */}
@@ -267,6 +346,14 @@ export default function ExportPage() {
               >
                 <span className="material-symbols-outlined text-[18px]">download</span>
                 Download HTML File
+              </Button>
+              <Button
+                onClick={handleExportAsImage}
+                variant="custom"
+                className="w-full h-12 border-2 border-primary text-primary font-semibold hover:bg-primary-fixed active:scale-[0.98] transition-all rounded-lg flex items-center justify-center gap-2 mt-3"
+              >
+                <span className="material-symbols-outlined text-[18px]">image</span>
+                Export as Image
               </Button>
             </div>
 
@@ -324,25 +411,32 @@ export default function ExportPage() {
                 <div className="w-10"></div>
               </div>
 
-              {/* Viewport Card Container - items-start for top alignment, max-w-full for proper width */}
+              {/* Viewport Card Container */}
               <div
+                ref={containerRef}
                 className="signature-preview-checkerboard p-4 sm:p-8 min-h-[500px] flex items-start justify-center overflow-auto cursor-crosshair"
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
-                style={{ backgroundColor: '#ffffff' }}
+                style={{ backgroundColor: "#ffffff" }}
               >
-                {/* Specular Tilting Shell - removed max-w constraint */}
+                {/* Specular Tilting Shell */}
                 <div
-                  style={tiltStyle}
-                  className="w-full transition-transform duration-200"
+                  style={{
+                    ...tiltStyle,
+                    transform: `${tiltStyle.transform || ""} scale(${Math.min((containerWidth - 48) / 600, 1)})`,
+                    transformOrigin: "top center",
+                  }}
+                  className="w-[600px] transition-transform duration-200"
                 >
                   <div id="rendered-signature-container">
                     {!isLoading && (
                       <>
-                        {selectedTemplate === "template-1" && <TemplateOne details={stitchEmployee || undefined} mode="signature" />}
-                        {selectedTemplate === "template-2" && <TemplateTwo details={stitchEmployee || undefined} mode="signature" />}
-                        {selectedTemplate === "template-preston" && <TemplatePreston data={productionEmployee || undefined} mode="signature" />}
-                        {selectedTemplate === "template-fox" && <TemplateFox data={productionEmployee || undefined} mode="signature" />}
+                        {selectedTemplate === "template-preston" && prestonEmployee && (
+                          <TemplatePreston data={prestonEmployee} mode="signature" />
+                        )}
+                        {selectedTemplate === "template-fox" && foxEmployee && (
+                          <TemplateFox data={foxEmployee} mode="signature" />
+                        )}
                       </>
                     )}
                     {isLoading && (
@@ -382,16 +476,25 @@ export default function ExportPage() {
       {/* Floating Mobile Sidebar Trigger (Bottom Left) */}
       <button
         onClick={() => setIsMobileSidebarOpen(true)}
-        className="lg:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
+        className="md:hidden fixed bottom-6 left-6 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg z-50 active:scale-95 transition-all hover:scale-105"
         title="Open Menu"
       >
         <span className="material-symbols-outlined text-[24px]">menu</span>
       </button>
 
+      {/* Shared Bottom Navigation component */}
+      <BottomNavigation
+        step={3}
+        backHref="/workspace"
+        fullWidth={true}
+        statusText="Export & Review"
+      />
+
       {/* Floating Copy Confirmation Toast */}
       <div
-        className={`fixed bottom-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-full font-label-md text-label-md transition-all duration-300 flex items-center gap-2 z-50 ${showToast ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-          }`}
+        className={`fixed bottom-8 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-full font-label-md text-label-md transition-all duration-300 flex items-center gap-2 z-50 ${
+          showToast ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+        }`}
       >
         <span className="material-symbols-outlined text-[18px]">content_copy</span>
         <span>{toastMessage}</span>

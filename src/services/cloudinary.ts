@@ -5,6 +5,7 @@ interface CloudinaryUploadResponse {
   format: string;
   width: number;
   height: number;
+  delete_token?: string;
 }
 
 const ALLOWED_FORMATS = ['png', 'jpg', 'jpeg', 'webp'];
@@ -65,6 +66,7 @@ export const cloudinaryService = {
         format: data.format,
         width: data.width,
         height: data.height,
+        delete_token: data.delete_token,
       };
     } catch (error) {
       if (error instanceof Error) {
@@ -95,6 +97,35 @@ export const cloudinaryService = {
     }
 
     return { valid: true };
+  },
+
+  /**
+   * Delete image from Cloudinary (using delete_token for client-side, fallback to log)
+   * @param publicIdOrUrl - The public ID or URL of the image to delete
+   * @param deleteToken - Optional client-side delete token
+   */
+  async deleteImage(publicIdOrUrl: string, deleteToken?: string): Promise<boolean> {
+    if (deleteToken) {
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+      try {
+        const response = await fetch(
+          `https://api.cloudinary.com/v1_1/${cloudName}/delete_by_token`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ token: deleteToken }),
+          }
+        );
+        return response.ok;
+      } catch (e) {
+        console.error("Failed to delete from Cloudinary by token", e);
+        return false;
+      }
+    }
+    console.log(`[Cloudinary Service] Placeholder: Requesting deletion for asset: ${publicIdOrUrl}`);
+    return true;
   },
 };
 

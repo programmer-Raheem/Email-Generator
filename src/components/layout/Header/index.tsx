@@ -17,6 +17,13 @@ export const Header: React.FC<HeaderProps> = ({ activeTab = "template" }) => {
     return `${base} text-on-primary/80 hover:text-on-primary`;
   };
 
+  const handleTemplateClick = (e: React.MouseEvent) => {
+    if (window.location.pathname === "/") {
+      e.preventDefault();
+      document.getElementById("template-selection")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <header className="flex justify-between items-center px-container-padding h-16 w-full fixed top-0 z-50 bg-primary border-b border-primary-fixed-dim/30">
       <div className="flex items-center gap-stack-md">
@@ -39,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab = "template" }) => {
         </Link>
       </div>
       <nav className="hidden md:flex items-center gap-gutter h-full">
-        <Link className={getLinkClasses("template")} href="/">
+        <Link className={getLinkClasses("template")} href="/#template-selection" onClick={handleTemplateClick}>
           Template
         </Link>
         <Link className={getLinkClasses("details")} href="/workspace">

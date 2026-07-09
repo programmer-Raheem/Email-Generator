@@ -1,5 +1,6 @@
 import React from "react";
 import { EmployeeData } from "@/types/employee";
+import { mergeEmployeeData } from "@/utils/mergeData";
 
 export interface TemplatePrestonProps {
   data?: EmployeeData;
@@ -25,7 +26,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
     copyright: "Copyright ©PRESTON & CO",
   };
   
-  const employeeData = { ...defaultData, ...data };
+  const employeeData = mergeEmployeeData(defaultData, data);
   const signatureName = employeeData.signatureName || employeeData.name;
   const phoneFormatted = employeeData.officePhone.replace(/\s/g, '');
   const instagramHandle = employeeData.socialHandle?.replace('@', '') || 'prestonandco_propertybuyers';
@@ -249,7 +250,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
                         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width: 100%; border-collapse: collapse">
                             <tr>
                                 <td rowspan="4" align="center" valign="middle" width="220" height="220" class="logo-card-cell" bgcolor="#353A3D" style="width: 220px; height: 220px; background-color: #353a3d; background-image: linear-gradient(#353a3d, #353a3d); border-radius: 8px; padding: 3px; box-sizing: border-box;">
-                                    <img mc:edit="header_banner" src="${employeeData.logoImage}" width="220" style="display: block; width: 220px; max-width: 220px; height: auto; border-radius: 6px;" alt="Preston & Co Logo" border="0">
+                                    <img mc:edit="header_banner" crossorigin="anonymous" src="${employeeData.logoImage}" width="220" style="display: block; width: 220px; max-width: 220px; height: auto; border-radius: 6px;" alt="Preston & Co Logo" border="0">
                                 </td>
                                 <td rowspan="4" width="16" class="spacer-cell" style="width: 16px; font-size: 1px; line-height: 1px">&nbsp;</td>
                                 <td valign="top" width="2" class="divider-cell" style="width: 1.5px; padding-top: 2px">
@@ -265,7 +266,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
                                         <tr>
                                             <td style="padding: 0; margin: 0;">
                                                 ${employeeData.signatureImage 
-                                                  ? `<img src="${employeeData.signatureImage}" alt="${signatureName}" style="display: block; height: 48px; width: auto; border: 0; max-width: 100%;" />`
+                                                  ? `<img crossorigin="anonymous" src="${employeeData.signatureImage}" alt="${signatureName}" style="display: block; height: 48px; width: auto; border: 0; max-width: 100%;" />`
                                                   : `<span style="font-family: 'Brush Script MT', 'Lucida Handwriting', 'Apple Chancery', cursive; font-size: 48px; color: #353a3d; line-height: 1.2; font-weight: normal; letter-spacing: 0; padding: 0; margin: 0; white-space: nowrap; display: inline-block;">${signatureName}</span>`
                                                 }
                                             </td>
@@ -289,7 +290,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
                                                 <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse">
                                                     <tr>
                                                         <td align="center" valign="middle" width="24" height="24" style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-                                                            <img src="${employeeData.phoneIcon}" width="24" height="24" alt="Phone" style="display: block; border: 0; outline: none;" />
+                                                            <img crossorigin="anonymous" src="${employeeData.phoneIcon}" width="24" height="24" alt="Phone" style="display: block; border: 0; outline: none;" />
                                                         </td>
                                                         <td width="12" style="width: 12px; font-size: 1px; line-height: 1px">&nbsp;</td>
                                                         <td valign="middle" class="contact-text" style="font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #353a3d; font-weight: 400;">
@@ -305,7 +306,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
                                                     </tr>
                                                     <tr>
                                                         <td align="center" valign="middle" width="24" height="24" style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-                                                            <img src="${employeeData.emailIcon}" width="24" height="24" alt="Email" style="display: block; border: 0; outline: none;" />
+                                                            <img crossorigin="anonymous" src="${employeeData.emailIcon}" width="24" height="24" alt="Email" style="display: block; border: 0; outline: none;" />
                                                         </td>
                                                         <td width="12" style="width: 12px; font-size: 1px; line-height: 1px">&nbsp;</td>
                                                         <td valign="middle" class="contact-text" style="font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #353a3d; font-weight: 400;">
@@ -321,7 +322,7 @@ export const generatePrestonFullHTML = (data?: EmployeeData): string => {
                                                     </tr>
                                                     <tr>
                                                         <td align="center" valign="middle" width="24" height="24" style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-                                                            <img src="${employeeData.websiteIcon}" width="24" height="24" alt="Website" style="display: block; border: 0; outline: none;" />
+                                                            <img crossorigin="anonymous" src="${employeeData.websiteIcon}" width="24" height="24" alt="Website" style="display: block; border: 0; outline: none;" />
                                                         </td>
                                                         <td width="12" style="width: 12px; font-size: 1px; line-height: 1px">&nbsp;</td>
                                                         <td valign="middle" class="contact-text" style="font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #353a3d; font-weight: 400;">
@@ -414,7 +415,7 @@ export const TemplatePreston: React.FC<TemplatePrestonProps> = ({ data, mode = "
     socialHandle: "@prestonandco_propertybuyers",
   };
 
-  const employeeData = { ...defaultData, ...data };
+  const employeeData = mergeEmployeeData(defaultData, data);
 
   if (mode === "card") {
     // Preview card for template selection screen
@@ -647,6 +648,7 @@ style="width: 100%; border-collapse: collapse">
 class="logo-card-cell" bgcolor="#353A3D"
 style="width: 220px; height: 220px; background-color: #353a3d; background-image: linear-gradient(#353a3d, #353a3d); border-radius: 8px; padding: 3px; box-sizing: border-box;">
 <img mc:edit="header_banner"
+crossorigin="anonymous"
 src="${employeeData.logoImage}"
 width="220"
 style="display: block; width: 220px; max-width: 220px; height: auto; border-radius: 6px;"
@@ -701,7 +703,7 @@ style="border-collapse: collapse">
 <tr>
 <td align="center" valign="middle" width="24" height="24"
 style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-<img src="${employeeData.phoneIcon}"
+<img crossorigin="anonymous" src="${employeeData.phoneIcon}"
 width="24" height="24" alt="Phone"
 style="display: block; border: 0; outline: none;" />
 </td>
@@ -725,7 +727,7 @@ style="height: 8px; font-size: 1px; line-height: 1px">&nbsp;</td>
 <tr>
 <td align="center" valign="middle" width="24" height="24"
 style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-<img src="${employeeData.emailIcon}"
+<img crossorigin="anonymous" src="${employeeData.emailIcon}"
 width="24" height="24" alt="Email"
 style="display: block; border: 0; outline: none;" />
 </td>
@@ -749,7 +751,7 @@ style="height: 8px; font-size: 1px; line-height: 1px">&nbsp;</td>
 <tr>
 <td align="center" valign="middle" width="24" height="24"
 style="width: 24px; height: 24px; line-height: 0; font-size: 1px;">
-<img src="${employeeData.websiteIcon}"
+<img crossorigin="anonymous" src="${employeeData.websiteIcon}"
 width="24" height="24" alt="Website"
 style="display: block; border: 0; outline: none;" />
 </td>

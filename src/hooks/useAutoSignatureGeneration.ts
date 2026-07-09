@@ -5,13 +5,13 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { generateOptimizedSignatureImage } from "@/utils/generateSignatureImage";
-import { uploadToCloudinary } from "@/services/cloudinary";
+import { cloudinaryService } from "@/services/cloudinary";
 
 export interface UseAutoSignatureGenerationOptions {
   signatureName: string;
   enabled?: boolean;
   debounceMs?: number;
-  onSuccess?: (cloudinaryUrl: string) => void;
+  onSuccess?: (cloudinaryUrl: string, deleteToken?: string) => void;
   onError?: (error: string) => void;
 }
 
@@ -48,6 +48,7 @@ export function useAutoSignatureGeneration(
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const previousSignatureRef = useRef<string>("");
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isFirstRun = useRef<boolean>(true);
 
   /**
    * Generate and upload signature image
@@ -91,9 +92,9 @@ export function useAutoSignatureGeneration(
 
         // Step 3: Upload to Cloudinary
         setState((prev) => ({ ...prev, progress: 60 }));
-        const cloudinaryUrl = await uploadToCloudinary(file);
+        const result = await cloudinaryService.uploadImage(file);
 
-        if (!cloudinaryUrl) {
+        if (!result || !result.secure_url) {
           throw new Error("Failed to upload to Cloudinary");
         }
 
@@ -102,12 +103,12 @@ export function useAutoSignatureGeneration(
           isGenerating: false,
           progress: 100,
           error: null,
-          cloudinaryUrl: cloudinaryUrl,
+          cloudinaryUrl: result.secure_url,
         });
 
         // Call success callback
         if (onSuccess) {
-          onSuccess(cloudinaryUrl);
+          onSuccess(result.secure_url, result.delete_token);
         }
       } catch (error: any) {
         // Handle errors gracefully
@@ -138,6 +139,13 @@ export function useAutoSignatureGeneration(
   useEffect(() => {
     // Skip if disabled
     if (!enabled) {
+      return;
+    }
+
+    // Skip generation on initial load when component mounts or hook is first enabled
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      previousSignatureRef.current = signatureName;
       return;
     }
 

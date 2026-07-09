@@ -10,7 +10,7 @@ export interface UploadState {
 
 export interface UseCloudinaryReturn {
   uploadState: UploadState;
-  uploadImage: (file: File) => Promise<string | null>;
+  uploadImage: (file: File) => Promise<{ secure_url: string; delete_token?: string } | null>;
   resetUpload: () => void;
 }
 
@@ -26,7 +26,7 @@ export const useCloudinary = (): UseCloudinaryReturn => {
     imageUrl: null,
   });
 
-  const uploadImage = useCallback(async (file: File): Promise<string | null> => {
+  const uploadImage = useCallback(async (file: File) => {
     // Reset state
     setUploadState({
       uploading: true,
@@ -56,7 +56,7 @@ export const useCloudinary = (): UseCloudinaryReturn => {
         imageUrl: result.secure_url,
       });
 
-      return result.secure_url;
+      return { secure_url: result.secure_url, delete_token: result.delete_token };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Upload failed';
       

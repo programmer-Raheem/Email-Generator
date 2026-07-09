@@ -25,9 +25,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const base = "flex items-center rounded-lg font-label-md transition-all duration-200 border";
     const padding = isCollapsed ? "p-3 justify-center" : "px-stack-md py-3 gap-stack-md";
     if (activeItem === item) {
-      return `${base} ${padding} bg-white/20 border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] text-white lg:bg-primary/10 lg:border-primary/20 lg:text-primary lg:font-semibold lg:shadow-sm`;
+      return `${base} ${padding} bg-white/20 border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] text-white md:bg-primary/10 md:border-primary/20 md:text-primary md:font-semibold md:shadow-sm`;
     }
-    return `${base} ${padding} text-white/80 lg:text-on-surface-variant hover:bg-white/10 lg:hover:bg-surface-container-high border-transparent`;
+    return `${base} ${padding} text-white/80 md:text-on-surface-variant hover:bg-white/10 md:hover:bg-surface-container-high border-transparent`;
+  };
+
+  const handleSelectionClick = (e: React.MouseEvent) => {
+    if (window.location.pathname === "/") {
+      e.preventDefault();
+      document.getElementById("template-selection")?.scrollIntoView({ behavior: "smooth" });
+    }
+    if (onMobileClose) onMobileClose();
   };
 
   return (
@@ -35,32 +43,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile drawer backdrop */}
       {isMobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/45 backdrop-blur-sm z-40"
+          className="md:hidden fixed inset-0 bg-black/45 backdrop-blur-sm z-40"
           onClick={onMobileClose}
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:fixed inset-y-0 lg:top-0 lg:left-0 lg:h-screen lg:pt-16 z-50 lg:z-40 glass-panel flex flex-col transition-all duration-300 ${
-          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } ${isCollapsed ? "w-64 lg:w-20" : "w-64"}`}
+        className={`fixed md:fixed inset-y-0 md:top-0 md:left-0 md:h-screen md:pt-16 z-50 md:z-40 glass-panel flex flex-col transition-all duration-300 ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        } ${isCollapsed ? "w-64 md:w-20" : "w-64"}`}
       >
         {/* Sidebar Header / Brand */}
-        <div className="p-stack-lg border-b border-outline-variant lg:border-outline-variant border-white/10 mb-stack-md flex items-center justify-center min-h-[72px]">
+        <div className="p-stack-lg border-b border-outline-variant md:border-outline-variant border-white/10 mb-stack-md flex items-center justify-center min-h-[72px]">
           {!isCollapsed ? (
             <div className="flex items-center justify-between w-full">
               <div className="flex flex-col text-left">
-                <h2 className="font-headline-md text-headline-md text-white lg:text-primary font-bold">
+                <h2 className="font-headline-md text-headline-md text-white md:text-primary font-bold">
                   Signature
                 </h2>
-                <p className="font-label-md text-label-md text-white/80 lg:text-on-surface-variant mt-1">
+                <p className="font-label-md text-label-md text-white/80 md:text-on-surface-variant mt-1">
                   Enterprise Tool
                 </p>
               </div>
               <button
                 onClick={onToggleCollapse}
-                className="hidden lg:flex p-1.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors flex items-center justify-center"
+                className="hidden md:flex p-1.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors flex items-center justify-center"
                 title="Collapse sidebar"
               >
                 <span className="material-symbols-outlined text-[20px]" data-icon="menu">
@@ -83,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {isMobileOpen && (
             <button
               onClick={onMobileClose}
-              className="lg:hidden p-1.5 text-white hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center"
+              className="md:hidden p-1.5 text-white hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center"
               title="Close sidebar"
             >
               <span className="material-symbols-outlined text-[20px]">close</span>
@@ -95,8 +103,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <nav className="flex-grow px-stack-sm space-y-1 text-left">
           <Link
             className={getLinkClasses("selection")}
-            href="/"
-            onClick={onMobileClose}
+            href="/#template-selection"
+            onClick={handleSelectionClick}
             title={isCollapsed ? "Selection" : undefined}
           >
             <span className="material-symbols-outlined" data-icon="dashboard">
@@ -129,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="flex flex-col gap-2 p-4 border-t border-white/10 lg:border-t-0">
+        <div className="flex flex-col gap-2 p-4 border-t border-white/10 md:border-t-0">
           {!isCollapsed || isMobileOpen ? (
             <>
               <div className="mb-4">
@@ -147,15 +155,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   New Signature
                 </Button>
               </div>
-              <div className="p-stack-lg border-t border-white/10 lg:border-t lg:border-outline-variant flex items-center gap-3 text-left">
-                <div className="w-10 h-10 rounded-full bg-white/20 text-white lg:bg-secondary-container lg:text-on-secondary-container flex items-center justify-center font-bold text-sm">
+              <div className="p-stack-lg border-t border-white/10 md:border-t md:border-outline-variant flex items-center gap-3 text-left">
+                <div className="w-10 h-10 rounded-full bg-white/20 text-white md:bg-secondary-container md:text-on-secondary-container flex items-center justify-center font-bold text-sm">
                   AR
                 </div>
                 <div className="flex flex-col text-left flex-1 min-w-0">
-                  <span className="font-body-md text-white lg:text-on-surface font-semibold truncate">
+                  <span className="font-body-md text-white md:text-on-surface font-semibold truncate">
                     Abdul Raheem
                   </span>
-                  <span className="font-label-md text-white/70 lg:text-on-surface-variant text-[11px] truncate">
+                  <span className="font-label-md text-white/70 md:text-on-surface-variant text-[11px] truncate">
                     Admin Account
                   </span>
                 </div>

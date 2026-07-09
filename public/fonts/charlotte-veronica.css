@@ -1,0 +1,38 @@
+/**
+ * Charlotte Veronica Script Font
+ * 
+ * IMPORTANT: This is a placeholder font-face declaration.
+ * You need to obtain the Charlotte Veronica Script font file (.woff, .woff2, .ttf)
+ * and place it in the /public/fonts/ directory.
+ * 
+ * The font is available from:
+ * - https://befonts.com/charlotte-veronica-font.html (Personal use)
+ * - https://www.myfonts.com/collections/charlotte-veronica-font-grezline-studio/ (Commercial)
+ * 
+ * Once you have the font file, update the src paths below accordingly.
+ */
+
+@font-face {
+  font-family: 'Charlotte Veronica Script';
+  src: url('/fonts/CharlotteVeronica-Script.woff2') format('woff2'),
+       url('/fonts/CharlotteVeronica-Script.woff') format('woff'),
+       url('/fonts/CharlotteVeronica-Script.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/**
+ * TEMPORARY FALLBACK:
+ * Until you add the actual Charlotte Veronica Script font files,
+ * this will use a similar cursive/script font as a fallback.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+
+.signature-text-fallback {
+  font-family: 'Great Vibes', cursive;
+}
+
+.signature-text {
+  font-family: 'Charlotte Veronica Script', 'Great Vibes', cursive;
+}

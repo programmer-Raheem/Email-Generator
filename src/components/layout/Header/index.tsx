@@ -1,6 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { brandLogo } from "@/utils/templateImages";
 
 export interface HeaderProps {
   activeTab?: "template" | "details" | "export";
@@ -18,7 +20,19 @@ export const Header: React.FC<HeaderProps> = ({ activeTab = "template" }) => {
   return (
     <header className="flex justify-between items-center px-container-padding h-16 w-full fixed top-0 z-50 bg-primary border-b border-primary-fixed-dim/30">
       <div className="flex items-center gap-stack-md">
-        <Link href="/" className="flex items-center gap-stack-md">
+        <Link href="/" className="flex items-center gap-3">
+          {/* Essence Logo */}
+          <div className="relative h-10 w-10 flex-shrink-0">
+            <Image
+              src={brandLogo}
+              alt="Essence Logo"
+              width={40}
+              height={40}
+              className="object-contain"
+              priority
+            />
+          </div>
+          {/* Brand Text */}
           <span className="font-display text-headline-md font-bold text-on-primary hover:opacity-90 transition-opacity">
             Essence Signature
           </span>

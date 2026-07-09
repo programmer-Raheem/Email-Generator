@@ -1,17 +1,56 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/Button";
+import { TemplateOne } from "@/templates/templateOne";
 import { TemplateTwo } from "@/templates/templateTwo";
+import { TemplatePreston } from "@/templates/templatePreston";
+import { TemplateFox } from "@/templates/templateFox";
+import { EmployeeDetails, EmployeeData } from "@/types/employee";
 
 export default function ExportPage() {
   const [showToast, setShowToast] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>("Copied to clipboard!");
   const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [stitchEmployee, setStitchEmployee] = useState<EmployeeDetails | null>(null);
+  const [productionEmployee, setProductionEmployee] = useState<EmployeeData | null>(null);
+
+  // Load selected template and employee data from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem("selectedTemplate");
+    if (saved) {
+      setSelectedTemplate(saved);
+    } else {
+      setSelectedTemplate("template-preston"); // Default fallback
+    }
+
+    // Load saved employee data
+    const savedProductionEmployee = localStorage.getItem("productionEmployee");
+    if (savedProductionEmployee) {
+      try {
+        setProductionEmployee(JSON.parse(savedProductionEmployee));
+      } catch (e) {
+        console.error("Failed to parse saved production employee data", e);
+      }
+    }
+
+    const savedStitchEmployee = localStorage.getItem("stitchEmployee");
+    if (savedStitchEmployee) {
+      try {
+        setStitchEmployee(JSON.parse(savedStitchEmployee));
+      } catch (e) {
+        console.error("Failed to parse saved stitch employee data", e);
+      }
+    }
+
+    setIsLoading(false);
+  }, []);
 
   // Display toast message
   const triggerToast = (message: string) => {
@@ -51,25 +90,25 @@ export default function ExportPage() {
     }
   };
 
-  // 2. Copies the raw HTML string format to clipboard
+  // 2. Copies the raw HTML string format to clipboard - COMPLETE HTML DOCUMENT
   const handleCopyHTML = async () => {
-    const container = document.getElementById("rendered-signature-container");
-    if (!container) return;
     try {
-      const htmlContent = container.innerHTML;
-      await navigator.clipboard.writeText(htmlContent);
-      triggerToast("Raw HTML code copied to clipboard!");
-    } catch (err) {
-      console.error("Failed to copy HTML code: ", err);
-    }
-  };
-
-  // 3. Initiates download of a standalone signature.html file
-  const handleDownloadHTML = () => {
-    const container = document.getElementById("rendered-signature-container");
-    if (!container) return;
-    const innerHTML = container.innerHTML;
-    const fullHtmlContent = `<!DOCTYPE html>
+      let completeHTML = "";
+      
+      if (selectedTemplate === "template-preston" && productionEmployee) {
+        // Import and use the generatePrestonFullHTML function
+        const { generatePrestonFullHTML } = await import("@/templates/templatePreston");
+        completeHTML = generatePrestonFullHTML(productionEmployee);
+      } else if (selectedTemplate === "template-fox" && productionEmployee) {
+        // Import and use the generateFoxFullHTML function
+        const { generateFoxFullHTML } = await import("@/templates/templateFox");
+        completeHTML = generateFoxFullHTML(productionEmployee);
+      } else {
+        // For Stitch templates, use current method
+        const container = document.getElementById("rendered-signature-container");
+        if (!container) return;
+        const innerHTML = container.innerHTML;
+        completeHTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -80,16 +119,58 @@ export default function ExportPage() {
   ${innerHTML}
 </body>
 </html>`;
+      }
+      
+      await navigator.clipboard.writeText(completeHTML);
+      triggerToast("Complete HTML document copied to clipboard!");
+    } catch (err) {
+      console.error("Failed to copy HTML code: ", err);
+    }
+  };
 
-    const blob = new Blob([fullHtmlContent], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const downloadLink = document.createElement("a");
-    downloadLink.href = url;
-    downloadLink.download = "signature.html";
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);
-    URL.revokeObjectURL(url);
+  // 3. Initiates download of a standalone signature.html file WITH COMPLETE HTML DOCUMENT
+  const handleDownloadHTML = async () => {
+    try {
+      let fullHtmlContent = "";
+      
+      if (selectedTemplate === "template-preston" && productionEmployee) {
+        // Use complete original HTML for Preston
+        const { generatePrestonFullHTML } = await import("@/templates/templatePreston");
+        fullHtmlContent = generatePrestonFullHTML(productionEmployee);
+      } else if (selectedTemplate === "template-fox" && productionEmployee) {
+        // Use complete original HTML for Fox
+        const { generateFoxFullHTML } = await import("@/templates/templateFox");
+        fullHtmlContent = generateFoxFullHTML(productionEmployee);
+      } else {
+        // For Stitch templates
+        const container = document.getElementById("rendered-signature-container");
+        if (!container) return;
+        const innerHTML = container.innerHTML;
+        fullHtmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Email Signature</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin: 0; padding: 24px; font-family: 'Inter', sans-serif;">
+  ${innerHTML}
+</body>
+</html>`;
+      }
+
+      const blob = new Blob([fullHtmlContent], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = url;
+      downloadLink.download = "signature.html";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Failed to download HTML: ", err);
+    }
   };
 
   // Interactive mouse tilt calculations
@@ -241,19 +322,32 @@ export default function ExportPage() {
                 <div className="w-10"></div>
               </div>
 
-              {/* Viewport Card Container */}
+              {/* Viewport Card Container - items-start for top alignment, max-w-full for proper width */}
               <div
-                className="signature-preview-checkerboard p-4 sm:p-12 min-h-[400px] flex items-center justify-center overflow-hidden cursor-crosshair"
+                className="signature-preview-checkerboard p-4 sm:p-8 min-h-[500px] flex items-start justify-center overflow-auto cursor-crosshair"
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
+                style={{ backgroundColor: '#ffffff' }}
               >
-                {/* Specular Tilting Shell */}
+                {/* Specular Tilting Shell - removed max-w constraint */}
                 <div
                   style={tiltStyle}
-                  className="w-full max-w-lg transition-transform duration-200"
+                  className="w-full transition-transform duration-200"
                 >
                   <div id="rendered-signature-container">
-                    <TemplateTwo mode="signature" />
+                    {!isLoading && (
+                      <>
+                        {selectedTemplate === "template-1" && <TemplateOne details={stitchEmployee || undefined} mode="signature" />}
+                        {selectedTemplate === "template-2" && <TemplateTwo details={stitchEmployee || undefined} mode="signature" />}
+                        {selectedTemplate === "template-preston" && <TemplatePreston data={productionEmployee || undefined} mode="signature" />}
+                        {selectedTemplate === "template-fox" && <TemplateFox data={productionEmployee || undefined} mode="signature" />}
+                      </>
+                    )}
+                    {isLoading && (
+                      <div className="flex items-center justify-center p-12">
+                        <span className="text-on-surface-variant">Loading template...</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -8,16 +8,31 @@ import { TemplateSelector } from "@/components/sections/TemplateSelector";
 import { Button } from "@/components/ui/Button";
 
 export default function Home() {
-  // Setup selected template state, defaults to template-1 (Modern Minimalist)
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("template-1");
+  // Setup selected template state, defaults to template-preston (Preston & Co)
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("template-preston");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
   const selectionRef = useRef<HTMLDivElement>(null);
 
+  // Save selected template to localStorage whenever it changes
+  const handleSelectTemplate = (templateId: string) => {
+    setSelectedTemplate(templateId);
+    localStorage.setItem("selectedTemplate", templateId);
+  };
+
   const getSelectionStatusText = () => {
-    return selectedTemplate === "template-1"
-      ? "Modern Minimalist selected"
-      : "Classic Corporate selected";
+    switch (selectedTemplate) {
+      case "template-1":
+        return "Modern Minimalist selected";
+      case "template-2":
+        return "Classic Corporate selected";
+      case "template-preston":
+        return "Preston & Co selected";
+      case "template-fox":
+        return "Fox Alliance selected";
+      default:
+        return "No template selected";
+    }
   };
 
   return (
@@ -93,7 +108,7 @@ export default function Home() {
           {/* Template Grid */}
           <TemplateSelector
             selectedTemplate={selectedTemplate}
-            onSelectTemplate={setSelectedTemplate}
+            onSelectTemplate={handleSelectTemplate}
           />
         </div>
       </main>

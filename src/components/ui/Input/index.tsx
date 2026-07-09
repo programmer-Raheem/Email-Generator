@@ -3,11 +3,13 @@ import React from "react";
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  helperText?: string;
 }
 
 export const Input: React.FC<InputProps> = ({
   label,
   error,
+  helperText,
   className = "",
   id,
   ...props
@@ -32,6 +34,7 @@ export const Input: React.FC<InputProps> = ({
         {...props}
       />
       {error && <span className="text-xs text-error font-body-md mt-0.5">{error}</span>}
+      {!error && helperText && <span className="text-xs text-on-surface-variant font-body-md mt-0.5">{helperText}</span>}
     </div>
   );
 };
